@@ -46,6 +46,7 @@ canvas{width:100%;height:280px;background:var(--card);border:1.5px solid var(--l
 .help{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:5;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 dialog{border:0;border-radius:22px;max-width:460px;width:calc(100% - 32px);background:var(--card);color:var(--ink);padding:22px}
 dialog::backdrop{background:rgba(10,12,30,.55)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}.opt.sk{border-style:dashed;color:var(--mute)}.i s{width:22px;height:22px;border-radius:50%;display:block}
 .stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.br{transition:none}}
 </style>
@@ -55,14 +56,22 @@ dialog::backdrop{background:rgba(10,12,30,.55)}
 
 <section class="scr" id="home">
   <h1>Ο χώρος σου</h1>
-  <p>Εδώ μπορείς να ζωγραφίσεις, να γράψεις ή απλώς να ηρεμήσεις. Ό,τι φτιάξεις είναι δικό σου και δεν στέλνεται πουθενά. Μπορείς να παραλείψεις οτιδήποτε.</p>
+  <p>Ένας ιδιωτικός χώρος για να εκφράσεις όσα σκέφτεσαι και νιώθεις, με χρώμα, εικόνα ή λέξεις. Τίποτα δεν αποθηκεύεται και τίποτα δεν στέλνεται πουθενά. Παραλείπεις ό,τι δεν θέλεις.</p>
   <div class="grid">
-    <button class="m" data-go="color"><span class="i">🎨</span><div><b>Το χρώμα της μέρας</b><span class="mute">Ζωγράφισε πώς νιώθεις, χωρίς λέξεις</span></div></button>
-    <button class="m" data-go="body"><span class="i">🧍</span><div><b>Χάρτης σώματος</b><span class="mute">Πού νιώθεις ένταση ή ηρεμία;</span></div></button>
-    <button class="m" data-go="story"><span class="i">💬</span><div><b>Μικρή ιστορία</b><span class="mute">Τρία καρέ: πριν, τώρα, μετά</span></div></button>
-    <button class="m" data-go="calm"><span class="i">🌿</span><div><b>Μια ανάσα</b><span class="mute">Ένα λεπτό ηρεμίας</span></div></button>
+    <button class="m" data-go="check"><span class="i"><s style="background:#9EA2F0"></s></span><div><b>Check-in</b><span class="mute">Τέσσερις σύντομες ερωτήσεις για το πώς είσαι τον τελευταίο καιρό</span></div></button>
+    <button class="m" data-go="color"><span class="i"><s style="background:#7FD1B9"></s></span><div><b>Το χρώμα της μέρας</b><span class="mute">Εξέφρασε πώς νιώθεις χωρίς λέξεις</span></div></button>
+    <button class="m" data-go="body"><span class="i"><s style="background:#F29E4C"></s></span><div><b>Χάρτης σώματος</b><span class="mute">Πού κρατάς την ένταση;</span></div></button>
+    <button class="m" data-go="story"><span class="i"><s style="background:#5B7DB1"></s></span><div><b>Γράψε μια ιστορία</b><span class="mute">Τρία καρέ, δική σου ή φανταστική</span></div></button>
+    <button class="m" data-go="calm"><span class="i"><s style="background:#F4D35E"></s></span><div><b>Μια ανάσα</b><span class="mute">Ένα λεπτό ηρεμίας</span></div></button>
   </div>
   <p class="mute">Πρωτότυπο επίδειξης. <button class="back" data-go="staff" style="display:inline">Προβολή προσωπικού (δεδομένα επίδειξης)</button></p>
+</section>
+
+<section class="scr" id="check" hidden>
+  <button class="back" data-go="home">← Πίσω</button>
+  <h2>Check-in</h2>
+  <div class="note">Δεν είναι τεστ και δεν υπάρχουν σωστές απαντήσεις. Μπορείς να παραλείψεις όποια ερώτηση θέλεις.</div>
+  <div id="qbox"></div>
 </section>
 
 <section class="scr" id="color" hidden>
@@ -93,8 +102,8 @@ dialog::backdrop{background:rgba(10,12,30,.55)}
 
 <section class="scr" id="story" hidden>
   <button class="back" data-go="home">← Πίσω</button>
-  <h2>Μικρή ιστορία</h2>
-  <p>Φτιάξε μια ιστορία με έναν χαρακτήρα. Μπορεί να είναι φανταστική ή να μοιάζει με κάτι δικό σου, εσύ αποφασίζεις.</p>
+  <h2>Γράψε μια ιστορία</h2>
+  <p>Γράψε σε τρία καρέ μια ιστορία, δική σου ή φανταστική. Διάλεξε ένα σύμβολο για τον κεντρικό χαρακτήρα. Εσύ αποφασίζεις πόσο κοντά θα είναι στη δική σου εμπειρία.</p>
   <div id="panels"></div>
   <div class="row"><button class="pri" data-go="home">Τελείωσα</button></div>
 </section>
@@ -134,7 +143,7 @@ dialog::backdrop{background:rgba(10,12,30,.55)}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const COLS=[["Ηρεμία","#7FD1B9"],["Χαρά","#F4D35E"],["Θυμός","#E5594F"],["Λύπη","#5B7DB1"],["Φόβος","#8A8FA3"],["Ένταση","#F29E4C"]];
 let cur=COLS[0][1];
-function go(id){$$(".scr").forEach(e=>e.hidden=e.id!==id);window.scrollTo(0,0);if(id==="color")initCv();if(id!=="calm")stopBr()}
+function go(id){$$(".scr").forEach(e=>e.hidden=e.id!==id);window.scrollTo(0,0);if(id==="color")initCv();if(id==="check"){qi=0;qa=[];qr()}if(id!=="calm")stopBr()}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
 $$("[data-pal]").forEach(p=>{COLS.forEach(([n,c],i)=>{const b=document.createElement("button");b.innerHTML=`<i style="background:${c}"></i>${n}`;b.setAttribute("aria-pressed",i===0);b.onclick=()=>{cur=c;$$("[data-pal] button").forEach(x=>x.setAttribute("aria-pressed","false"));$$("[data-pal]").forEach(q=>q.children[i].setAttribute("aria-pressed","true"))};p.appendChild(b)})});
 let cv,ctx,drawing=false,ready=false;
@@ -146,12 +155,20 @@ $("#cv").addEventListener("pointermove",e=>{if(!drawing)return;const[x,y]=pt(e);
 $("#clr").onclick=()=>ctx.clearRect(0,0,cv.width,cv.height);
 $$(".z").forEach(z=>z.addEventListener("click",()=>z.style.fill=cur));
 $("#bclr").onclick=()=>$$(".z").forEach(z=>z.style.fill="");
-const EM=["🦊","🌙","🐢","🌊","🦋","⛰️"],LB=["Πριν","Τώρα","Μετά"],PH=["Τι γινόταν πριν;","Τι συμβαίνει τώρα;","Τι θα ήθελες να γίνει μετά;"];
-LB.forEach((l,i)=>{const d=document.createElement("div");d.className="pan";d.innerHTML=`<div class="row" style="align-items:center;margin:0 0 8px"><button class="e" aria-label="Άλλαξε χαρακτήρα">${EM[i]}</button><b>${l}</b></div><textarea placeholder="${PH[i]}" aria-label="${l}"></textarea>`;let k=i;d.querySelector(".e").onclick=ev=>{k=(k+1)%EM.length;ev.target.textContent=EM[k]};$("#panels").appendChild(d)});
+const EM=["●","◆","▲","■","◐","✦"],LB=["Πριν","Τώρα","Μετά"],PH=["Τι γινόταν πριν;","Τι συμβαίνει τώρα;","Τι θα ήθελες να γίνει μετά;"];
+LB.forEach((l,i)=>{const d=document.createElement("div");d.className="pan";d.innerHTML=`<div class="row" style="align-items:center;margin:0 0 8px"><button class="e" aria-label="Άλλαξε σύμβολο">${EM[i]}</button><b>${l}</b></div><textarea placeholder="${PH[i]}" aria-label="${l}"></textarea>`;let k=i;d.querySelector(".e").onclick=ev=>{k=(k+1)%EM.length;ev.target.textContent=EM[k]};$("#panels").appendChild(d)});
 let t=null,inh=false;
 function stopBr(){clearInterval(t);t=null;$("#br").classList.remove("in");$("#br").textContent="Ξεκίνα";$("#brb").textContent="Ξεκίνα"}
 function tick(){inh=!inh;$("#br").classList.toggle("in",inh);$("#br").textContent=inh?"Εισπνοή":"Εκπνοή"}
 $("#brb").onclick=()=>{if(t){stopBr();return}$("#brb").textContent="Στοπ";inh=false;tick();t=setInterval(tick,4000)};
+const Q=[
+["Τις τελευταίες δύο εβδομάδες, πόσο συχνά ένιωθες ότι έχεις διάθεση και ενέργεια για όσα κάνεις;",["Σχεδόν ποτέ","Λίγες φορές","Μερικές φορές","Συχνά","Σχεδόν πάντα"]],
+["Πόσο καλά ξεκουράζεσαι τον τελευταίο καιρό; Σκέψου τον ύπνο σου και πώς νιώθεις το πρωί.",["Καθόλου","Λίγο","Αρκετά","Πολύ καλά"]],
+["Υπάρχει κάποιο άτομο, στο σχολείο ή έξω από αυτό, με το οποίο μπορείς να μιλήσεις αν κάτι σε απασχολεί;",["Όχι","Δεν είμαι σίγουρος/η","Ναι, κάπως","Ναι, σίγουρα"]],
+["Πόσο ασφαλής νιώθεις στους χώρους όπου περνάς τον περισσότερο χρόνο;",["Καθόλου","Λίγο","Αρκετά","Πολύ"]]];
+let qi=0,qa=[];
+function qr(){const b=$("#qbox");if(qi>=Q.length)return qd();b.innerHTML=`<p class="mute">Ερώτηση ${qi+1} από ${Q.length}</p><h2 style="font-size:1.25rem">${Q[qi][0]}</h2>`;Q[qi][1].forEach((o,i)=>{const x=document.createElement("button");x.className="opt";x.textContent=o;x.onclick=()=>{qa[qi]=i;qi++;qr()};b.appendChild(x)});const k=document.createElement("button");k.className="opt sk";k.textContent="Προτιμώ να μην απαντήσω";k.onclick=()=>{qa[qi]=null;qi++;qr()};b.appendChild(k)}
+function qd(){const low=(qa[3]!=null&&qa[3]<=1)||qa[2]===0;let h=`<h2>Ευχαριστώ που αφιέρωσες χρόνο</h2><p>Οι απαντήσεις σου δεν αποθηκεύονται και δεν τις βλέπει κανείς. Δεν υπάρχει βαθμολογία.</p>`;if(low)h+=`<div class="note">Φαίνεται ότι δεν είναι όλα εύκολα αυτόν τον καιρό. Δεν χρειάζεται να τα αντιμετωπίσεις μόνος ή μόνη.</div><div class="row"><button class="pri" id="qh">Δες πού μπορείς να μιλήσεις</button></div>`;h+=`<div class="row"><button data-go="home">Πίσω στην αρχή</button></div>`;$("#qbox").innerHTML=h;if(low)$("#qh").onclick=()=>$("#dlg").showModal()}
 $("#hb").onclick=()=>$("#dlg").showModal();$("#dc").onclick=()=>$("#dlg").close();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
