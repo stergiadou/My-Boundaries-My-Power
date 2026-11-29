@@ -58,7 +58,7 @@ dialog::backdrop{background:rgba(10,12,30,.55)}
   <h1>Ο χώρος σου</h1>
   <p>Ένας ιδιωτικός χώρος για να εκφράσεις όσα σκέφτεσαι και νιώθεις, με χρώμα, εικόνα ή λέξεις. Τίποτα δεν αποθηκεύεται και τίποτα δεν στέλνεται πουθενά. Παραλείπεις ό,τι δεν θέλεις.</p>
   <div class="grid">
-    <button class="m" data-go="check"><span class="i"><s style="background:#9EA2F0"></s></span><div><b>Check-in</b><span class="mute">Τέσσερις σύντομες ερωτήσεις για το πώς είσαι τον τελευταίο καιρό</span></div></button>
+    <button class="m" data-go="check"><span class="i"><s style="background:#9EA2F0"></s></span><div><b>Check-in</b><span class="mute">Σύντομες ερωτήσεις για το πώς είσαι τον τελευταίο καιρό</span></div></button>
     <button class="m" data-go="color"><span class="i"><s style="background:#7FD1B9"></s></span><div><b>Το χρώμα της μέρας</b><span class="mute">Εξέφρασε πώς νιώθεις χωρίς λέξεις</span></div></button>
     <button class="m" data-go="body"><span class="i"><s style="background:#F29E4C"></s></span><div><b>Χάρτης σώματος</b><span class="mute">Πού κρατάς την ένταση;</span></div></button>
     <button class="m" data-go="story"><span class="i"><s style="background:#5B7DB1"></s></span><div><b>Γράψε μια ιστορία</b><span class="mute">Τρία καρέ, δική σου ή φανταστική</span></div></button>
@@ -139,6 +139,7 @@ dialog::backdrop{background:rgba(10,12,30,.55)}
   <div class="row"><button class="pri" id="dc">Κλείσιμο</button></div>
 </dialog>
 
+<script src="questions.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const COLS=[["Ηρεμία","#7FD1B9"],["Χαρά","#F4D35E"],["Θυμός","#E5594F"],["Λύπη","#5B7DB1"],["Φόβος","#8A8FA3"],["Ένταση","#F29E4C"]];
@@ -161,14 +162,9 @@ let t=null,inh=false;
 function stopBr(){clearInterval(t);t=null;$("#br").classList.remove("in");$("#br").textContent="Ξεκίνα";$("#brb").textContent="Ξεκίνα"}
 function tick(){inh=!inh;$("#br").classList.toggle("in",inh);$("#br").textContent=inh?"Εισπνοή":"Εκπνοή"}
 $("#brb").onclick=()=>{if(t){stopBr();return}$("#brb").textContent="Στοπ";inh=false;tick();t=setInterval(tick,4000)};
-const Q=[
-["Τις τελευταίες δύο εβδομάδες, πόσο συχνά ένιωθες ότι έχεις διάθεση και ενέργεια για όσα κάνεις;",["Σχεδόν ποτέ","Λίγες φορές","Μερικές φορές","Συχνά","Σχεδόν πάντα"]],
-["Πόσο καλά ξεκουράζεσαι τον τελευταίο καιρό; Σκέψου τον ύπνο σου και πώς νιώθεις το πρωί.",["Καθόλου","Λίγο","Αρκετά","Πολύ καλά"]],
-["Υπάρχει κάποιο άτομο, στο σχολείο ή έξω από αυτό, με το οποίο μπορείς να μιλήσεις αν κάτι σε απασχολεί;",["Όχι","Δεν είμαι σίγουρος/η","Ναι, κάπως","Ναι, σίγουρα"]],
-["Πόσο ασφαλής νιώθεις στους χώρους όπου περνάς τον περισσότερο χρόνο;",["Καθόλου","Λίγο","Αρκετά","Πολύ"]]];
 let qi=0,qa=[];
-function qr(){const b=$("#qbox");if(qi>=Q.length)return qd();b.innerHTML=`<p class="mute">Ερώτηση ${qi+1} από ${Q.length}</p><h2 style="font-size:1.25rem">${Q[qi][0]}</h2>`;Q[qi][1].forEach((o,i)=>{const x=document.createElement("button");x.className="opt";x.textContent=o;x.onclick=()=>{qa[qi]=i;qi++;qr()};b.appendChild(x)});const k=document.createElement("button");k.className="opt sk";k.textContent="Προτιμώ να μην απαντήσω";k.onclick=()=>{qa[qi]=null;qi++;qr()};b.appendChild(k)}
-function qd(){const low=(qa[3]!=null&&qa[3]<=1)||qa[2]===0;let h=`<h2>Ευχαριστώ που αφιέρωσες χρόνο</h2><p>Οι απαντήσεις σου δεν αποθηκεύονται και δεν τις βλέπει κανείς. Δεν υπάρχει βαθμολογία.</p>`;if(low)h+=`<div class="note">Φαίνεται ότι δεν είναι όλα εύκολα αυτόν τον καιρό. Δεν χρειάζεται να τα αντιμετωπίσεις μόνος ή μόνη.</div><div class="row"><button class="pri" id="qh">Δες πού μπορείς να μιλήσεις</button></div>`;h+=`<div class="row"><button data-go="home">Πίσω στην αρχή</button></div>`;$("#qbox").innerHTML=h;if(low)$("#qh").onclick=()=>$("#dlg").showModal()}
+function qr(){const b=$("#qbox");if(qi>=QUESTIONS.length)return qd();const it=QUESTIONS[qi];b.innerHTML=`<p class="mute">Ερώτηση ${qi+1} από ${QUESTIONS.length}</p>`;const h=document.createElement("h2");h.style.fontSize="1.25rem";h.textContent=it.q;b.appendChild(h);it.options.forEach((o,i)=>{const x=document.createElement("button");x.className="opt";x.textContent=o;x.onclick=()=>{qa[qi]=i+1;qi++;qr()};b.appendChild(x)});const k=document.createElement("button");k.className="opt sk";k.textContent="Προτιμώ να μην απαντήσω";k.onclick=()=>{qa[qi]=null;qi++;qr()};b.appendChild(k)}
+function qd(){const low=QUESTIONS.some((it,i)=>it.helpIf&&qa[i]!=null&&it.helpIf.includes(qa[i]));let h=`<h2>Ευχαριστώ που αφιέρωσες χρόνο</h2><p>Οι απαντήσεις σου δεν αποθηκεύονται και δεν τις βλέπει κανείς. Δεν υπάρχει βαθμολογία.</p>`;if(low)h+=`<div class="note">Φαίνεται ότι δεν είναι όλα εύκολα αυτόν τον καιρό. Δεν χρειάζεται να τα αντιμετωπίσεις μόνος ή μόνη.</div><div class="row"><button class="pri" id="qh">Δες πού μπορείς να μιλήσεις</button></div>`;h+=`<div class="row"><button data-go="home">Πίσω στην αρχή</button></div>`;$("#qbox").innerHTML=h;if(low)$("#qh").onclick=()=>$("#dlg").showModal()}
 $("#hb").onclick=()=>$("#dlg").showModal();$("#dc").onclick=()=>$("#dlg").close();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
