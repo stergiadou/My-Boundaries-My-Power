@@ -47,7 +47,7 @@ canvas{width:100%;height:280px;background:var(--card);border:1.5px solid var(--l
 dialog{border:0;border-radius:22px;max-width:460px;width:calc(100% - 32px);background:var(--card);color:var(--ink);padding:22px}
 dialog::backdrop{background:rgba(10,12,30,.55)}
 .opt{display:block;width:100%;text-align:left;margin:8px 0}.opt.sk{border-style:dashed;color:var(--mute)}.i s{width:22px;height:22px;border-radius:50%;display:block}
-.avp{width:160px;height:160px;margin:8px auto}.avp svg,#homeAv svg{width:100%;height:100%;display:block}
+.avp{width:150px;height:215px;margin:8px auto}.avp svg,#homeAv svg{width:100%;height:100%;display:block}
 .stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.br{transition:none}}
 </style>
@@ -56,7 +56,7 @@ dialog::backdrop{background:rgba(10,12,30,.55)}
 <main>
 
 <section class="scr" id="home">
-  <div id="homeAv" style="width:64px;height:64px;margin-bottom:6px"></div>
+  <div id="homeAv" style="width:72px;height:72px;margin-bottom:6px"></div>
   <h1>Ο χώρος σου</h1>
   <p>Ένας ιδιωτικός χώρος για να εκφράσεις όσα σκέφτεσαι και νιώθεις, με χρώμα, εικόνα ή λέξεις. Τίποτα δεν αποθηκεύεται και τίποτα δεν στέλνεται πουθενά. Παραλείπεις ό,τι δεν θέλεις.</p>
   <div class="grid">
@@ -199,18 +199,30 @@ brTime();
 let qi=0,qa=[];
 function qr(){const b=$("#qbox");if(qi>=QUESTIONS.length)return qd();const it=QUESTIONS[qi];b.innerHTML=`<p class="mute">Ερώτηση ${qi+1} από ${QUESTIONS.length}</p>`;const h=document.createElement("h2");h.style.fontSize="1.25rem";h.textContent=it.q;b.appendChild(h);it.options.forEach((o,i)=>{const x=document.createElement("button");x.className="opt";x.textContent=o;x.onclick=()=>{qa[qi]=i+1;qi++;qr()};b.appendChild(x)});const k=document.createElement("button");k.className="opt sk";k.textContent="Προτιμώ να μην απαντήσω";k.onclick=()=>{qa[qi]=null;qi++;qr()};b.appendChild(k)}
 function qd(){const low=QUESTIONS.some((it,i)=>it.helpIf&&qa[i]!=null&&it.helpIf.includes(qa[i]));let h=`<h2>Ευχαριστώ που αφιέρωσες χρόνο</h2><p>Οι απαντήσεις σου δεν αποθηκεύονται και δεν τις βλέπει κανείς. Δεν υπάρχει βαθμολογία.</p>`;if(low)h+=`<div class="note">Φαίνεται ότι δεν είναι όλα εύκολα αυτόν τον καιρό. Δεν χρειάζεται να τα αντιμετωπίσεις μόνος ή μόνη.</div><div class="row"><button class="pri" id="qh">Δες πού μπορείς να μιλήσεις</button></div>`;h+=`<div class="row"><button data-go="home">Πίσω στην αρχή</button></div>`;$("#qbox").innerHTML=h;if(low)$("#qh").onclick=()=>$("#dlg").showModal()}
-const AV={shape:0,col:"#7FD1B9",face:0,acc:0};
-function avSvg(){const a=AV,c=a.col,k="#1D2140",ms=`fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"`;
-const body=[`<circle cx="60" cy="62" r="42" fill="${c}"/>`,`<rect x="18" y="20" width="84" height="84" rx="20" fill="${c}"/>`,`<path d="M60 18C96 18 106 50 101 74 96 100 70 106 55 104 30 102 15 84 19 58 22 34 38 18 60 18Z" fill="${c}"/>`][a.shape];
-const eyes=a.face==2?`<path d="M38 58h14M68 58h14" ${ms}/>`:`<circle cx="46" cy="58" r="5" fill="${k}"/><circle cx="74" cy="58" r="5" fill="${k}"/>`;
-const mouth=[`<path d="M46 80Q60 88 74 80" ${ms}/>`,`<path d="M44 76Q60 96 76 76" ${ms}/>`,`<path d="M50 82h20" ${ms}/>`,`<circle cx="60" cy="82" r="5" ${ms}/>`][a.face];
-const acc=["",`<g fill="none" stroke="${k}" stroke-width="3"><circle cx="46" cy="58" r="11"/><circle cx="74" cy="58" r="11"/><path d="M57 58h6"/></g>`,`<path d="M20 62C16 10 104 10 100 62" ${ms}/><rect x="12" y="56" width="12" height="24" rx="6" fill="${k}"/><rect x="96" y="56" width="12" height="24" rx="6" fill="${k}"/>`][a.acc];
-return `<svg viewBox="0 0 120 120" role="img" aria-label="Ο χαρακτήρας σου">${body}${eyes}${mouth}${acc}</svg>`}
-function setAv(){$("#avPrev").innerHTML=avSvg();$("#homeAv").innerHTML=avSvg()}
+const AV={body:0,hair:0,hc:1,skin:1,face:0,acc:0,col:"#7FD1B9"};
+const SK=["#F6D5B8","#E8B98E","#C98E5E","#9A6A45","#6B442B"],HC=["#241A14","#5A3825","#A5622B","#D9B45B","#8B8FA3"];
+function avSvg(bust){const a=AV,k="#1D2140",sk=SK[a.skin],hc=HC[a.hc],c=a.col,pn="#3B3F73",ms=`fill="none" stroke="${k}" stroke-width="2.5" stroke-linecap="round"`;
+let back="",front="";
+if(a.hair===1)back=`<path d="M36 40Q36 12 60 12Q84 12 84 40L88 86L32 86Z" fill="${hc}"/>`;
+if(a.hair===2)back=[[40,30,10],[50,17,11],[62,14,11],[74,18,11],[82,31,10],[36,42,8],[84,42,8]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${hc}"/>`).join("");
+if(a.hair===3)back=`<circle cx="60" cy="9" r="9" fill="${hc}"/>`;
+if(a.hair!==4&&a.hair!==2)front=`<path d="M38 36Q38 13 60 13Q82 13 82 36Q71 25 60 27Q49 25 38 36Z" fill="${hc}"/>`;
+const arms=(x1,x2,w,h)=>`<rect x="${x1}" y="68" width="${w}" height="${h}" rx="${w/2}" fill="${c}"/><rect x="${x2}" y="68" width="${w}" height="${h}" rx="${w/2}" fill="${c}"/><circle cx="${x1+w/2}" cy="${71+h}" r="${w/2}" fill="${sk}"/><circle cx="${x2+w/2}" cy="${71+h}" r="${w/2}" fill="${sk}"/>`;
+const legs=`<rect x="42" y="112" width="15" height="46" rx="6" fill="${pn}"/><rect x="63" y="112" width="15" height="46" rx="6" fill="${pn}"/>`;
+let body;
+if(a.body===1)body=`<rect x="47" y="128" width="11" height="30" rx="5" fill="${sk}"/><rect x="62" y="128" width="11" height="30" rx="5" fill="${sk}"/>`+arms(31,79,10,38)+`<path d="M44 66H76L92 132H28Z" fill="${c}"/>`;
+else if(a.body===0)body=legs+arms(26,82,12,40)+`<rect x="36" y="66" width="48" height="54" rx="12" fill="${c}"/>`;
+else body=legs+arms(24,84,12,42)+`<rect x="34" y="66" width="52" height="58" rx="18" fill="${c}"/>`;
+const eyes=a.face===2?`<path d="M48 38h8M64 38h8" ${ms}/>`:`<circle cx="52" cy="38" r="3" fill="${k}"/><circle cx="68" cy="38" r="3" fill="${k}"/>`;
+const mouth=[`<path d="M52 49Q60 54 68 49" ${ms}/>`,`<path d="M50 47Q60 58 70 47" ${ms}/>`,`<path d="M53 50h14" ${ms}/>`,`<circle cx="60" cy="50" r="3.5" ${ms}/>`][a.face];
+const acc=["",`<g fill="none" stroke="${k}" stroke-width="2"><circle cx="52" cy="38" r="8"/><circle cx="68" cy="38" r="8"/></g>`,`<path d="M37 38C37 6 83 6 83 38" fill="none" stroke="${k}" stroke-width="4" stroke-linecap="round"/><rect x="32" y="32" width="9" height="16" rx="4" fill="${k}"/><rect x="79" y="32" width="9" height="16" rx="4" fill="${k}"/>`][a.acc];
+return `<svg viewBox="${bust?"24 4 72 72":"0 0 120 165"}" role="img" aria-label="Ο χαρακτήρας σου">${back}<rect x="54" y="54" width="12" height="16" fill="${sk}"/>${body}<circle cx="60" cy="38" r="22" fill="${sk}"/>${front}${eyes}${mouth}${acc}</svg>`}
+function setAv(){$("#avPrev").innerHTML=avSvg(false);$("#homeAv").innerHTML=avSvg(true)}
 function avUI(){const b=$("#avopts");b.innerHTML="";
-const grp=(t,items,key)=>{const d=document.createElement("div");d.innerHTML=`<p class="mute" style="margin:10px 0 4px">${t}</p>`;const r=document.createElement("div");r.className="pal";items.forEach((it,i)=>{const x=document.createElement("button");x.textContent=it;x.setAttribute("aria-pressed",AV[key]===i);x.onclick=()=>{AV[key]=i;avUI()};r.appendChild(x)});d.appendChild(r);b.appendChild(d)};
-grp("Σχήμα",["Κύκλος","Τετράγωνο","Οργανικό"],"shape");grp("Έκφραση",["Ήρεμη","Χαρούμενη","Κουρασμένη","Περίεργη"],"face");grp("Αξεσουάρ",["Κανένα","Γυαλιά","Ακουστικά"],"acc");
-const d=document.createElement("div");d.innerHTML=`<p class="mute" style="margin:10px 0 4px">Χρώμα</p>`;const r=document.createElement("div");r.className="pal";COLS.forEach(([n,c])=>{const x=document.createElement("button");x.innerHTML=`<i style="background:${c}"></i>`;x.setAttribute("aria-label",n);x.setAttribute("aria-pressed",AV.col===c);x.onclick=()=>{AV.col=c;avUI()};r.appendChild(x)});d.appendChild(r);b.appendChild(d);setAv()}
+const box=t=>{const d=document.createElement("div");d.innerHTML=`<p class="mute" style="margin:10px 0 4px">${t}</p>`;const r=document.createElement("div");r.className="pal";d.appendChild(r);b.appendChild(d);return r};
+const grp=(t,items,key)=>{const r=box(t);items.forEach((it,i)=>{const x=document.createElement("button");x.textContent=it;x.setAttribute("aria-pressed",AV[key]===i);x.onclick=()=>{AV[key]=i;avUI()};r.appendChild(x)})};
+const sw=(t,cols,key)=>{const r=box(t);cols.forEach((c,i)=>{const x=document.createElement("button");x.innerHTML=`<i style="background:${c}"></i>`;x.setAttribute("aria-label","Επιλογή χρώματος "+(i+1));x.setAttribute("aria-pressed",key==="col"?AV.col===c:AV[key]===i);x.onclick=()=>{AV[key]=key==="col"?c:i;avUI()};r.appendChild(x)})};
+grp("Μορφή",["Αγόρι","Κορίτσι","Ουδέτερο"],"body");sw("Απόχρωση δέρματος",SK,"skin");grp("Μαλλιά",["Κοντά","Μακριά","Σγουρά","Κότσος","Χωρίς"],"hair");sw("Χρώμα μαλλιών",HC,"hc");sw("Χρώμα ρούχων",COLS.map(x=>x[1]),"col");grp("Έκφραση",["Ήρεμη","Χαρούμενη","Κουρασμένη","Περίεργη"],"face");grp("Αξεσουάρ",["Κανένα","Γυαλιά","Ακουστικά"],"acc");setAv()}
 let mi=0;
 function mr(){const b=$("#mbox");if(mi>=MYTHS.length){b.innerHTML=`<p>Αυτές ήταν όλες οι κάρτες. Δεν υπάρχει βαθμολογία.</p><div class="row"><button class="pri" data-go="home">Πίσω στην αρχή</button></div>`;return}
 const m=MYTHS[mi];b.innerHTML=`<p class="mute">Κάρτα ${mi+1} από ${MYTHS.length}</p>`;const h=document.createElement("h2");h.style.fontSize="1.25rem";h.textContent=m.claim;b.appendChild(h);
