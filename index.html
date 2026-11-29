@@ -139,7 +139,10 @@ dialog::backdrop{background:rgba(10,12,30,.55)}
   <h2>Μια ανάσα</h2>
   <p>Ακολούθησε τον κύκλο: μπαίνει ο αέρας όσο μεγαλώνει, βγαίνει όσο μικραίνει.</p>
   <div class="br" id="br" aria-live="polite">Ξεκίνα</div>
+  <p id="brt" class="mute" style="text-align:center;margin:0"></p>
+  <p id="brm" class="mute" style="text-align:center;min-height:1.5em"></p>
   <div class="row" style="justify-content:center"><button class="pri" id="brb">Ξεκίνα</button></div>
+  <div class="note">Η άσκηση σταματά αυτόματα μετά από 2 λεπτά. Αν νιώσεις ζάλη, πάτα Στοπ και αναπνέεις φυσιολογικά.</div>
 </section>
 
 <section class="scr" id="staff" hidden>
@@ -186,10 +189,13 @@ $$(".z").forEach(z=>z.addEventListener("click",()=>z.style.fill=cur));
 $("#bclr").onclick=()=>$$(".z").forEach(z=>z.style.fill="");
 const EM=["●","◆","▲","■","◐","✦"],LB=["Πριν","Τώρα","Μετά"],PH=["Τι γινόταν πριν;","Τι συμβαίνει τώρα;","Τι θα ήθελες να γίνει μετά;"];
 LB.forEach((l,i)=>{const d=document.createElement("div");d.className="pan";d.innerHTML=`<div class="row" style="align-items:center;margin:0 0 8px"><button class="e" aria-label="Άλλαξε σύμβολο">${EM[i]}</button><b>${l}</b></div><textarea placeholder="${PH[i]}" aria-label="${l}"></textarea>`;let k=i;d.querySelector(".e").onclick=ev=>{k=(k+1)%EM.length;ev.target.textContent=EM[k]};$("#panels").appendChild(d)});
-let t=null,inh=false;
-function stopBr(){clearInterval(t);t=null;$("#br").classList.remove("in");$("#br").textContent="Ξεκίνα";$("#brb").textContent="Ξεκίνα"}
+const BR_SECONDS=120;
+let t=null,inh=false,sec=0;
+function brTime(){const r=Math.max(0,BR_SECONDS-sec);$("#brt").textContent=Math.floor(r/60)+":"+String(r%60).padStart(2,"0")}
+function stopBr(done){clearInterval(t);t=null;sec=0;inh=false;$("#br").classList.remove("in");$("#br").textContent=done===true?"Τέλος":"Ξεκίνα";$("#brb").textContent="Ξεκίνα";$("#brm").textContent=done===true?"Ωραία. Πώς νιώθεις τώρα; Μπορείς να ξαναδοκιμάσεις αργότερα.":"";brTime()}
 function tick(){inh=!inh;$("#br").classList.toggle("in",inh);$("#br").textContent=inh?"Εισπνοή":"Εκπνοή"}
-$("#brb").onclick=()=>{if(t){stopBr();return}$("#brb").textContent="Στοπ";inh=false;tick();t=setInterval(tick,4000)};
+$("#brb").onclick=()=>{if(t){stopBr(false);return}$("#brm").textContent="";$("#brb").textContent="Στοπ";sec=0;inh=false;tick();brTime();t=setInterval(()=>{sec++;if(sec>=BR_SECONDS){stopBr(true);return}if(sec%4===0)tick();brTime()},1000)};
+brTime();
 let qi=0,qa=[];
 function qr(){const b=$("#qbox");if(qi>=QUESTIONS.length)return qd();const it=QUESTIONS[qi];b.innerHTML=`<p class="mute">Ερώτηση ${qi+1} από ${QUESTIONS.length}</p>`;const h=document.createElement("h2");h.style.fontSize="1.25rem";h.textContent=it.q;b.appendChild(h);it.options.forEach((o,i)=>{const x=document.createElement("button");x.className="opt";x.textContent=o;x.onclick=()=>{qa[qi]=i+1;qi++;qr()};b.appendChild(x)});const k=document.createElement("button");k.className="opt sk";k.textContent="Προτιμώ να μην απαντήσω";k.onclick=()=>{qa[qi]=null;qi++;qr()};b.appendChild(k)}
 function qd(){const low=QUESTIONS.some((it,i)=>it.helpIf&&qa[i]!=null&&it.helpIf.includes(qa[i]));let h=`<h2>Ευχαριστώ που αφιέρωσες χρόνο</h2><p>Οι απαντήσεις σου δεν αποθηκεύονται και δεν τις βλέπει κανείς. Δεν υπάρχει βαθμολογία.</p>`;if(low)h+=`<div class="note">Φαίνεται ότι δεν είναι όλα εύκολα αυτόν τον καιρό. Δεν χρειάζεται να τα αντιμετωπίσεις μόνος ή μόνη.</div><div class="row"><button class="pri" id="qh">Δες πού μπορείς να μιλήσεις</button></div>`;h+=`<div class="row"><button data-go="home">Πίσω στην αρχή</button></div>`;$("#qbox").innerHTML=h;if(low)$("#qh").onclick=()=>$("#dlg").showModal()}
