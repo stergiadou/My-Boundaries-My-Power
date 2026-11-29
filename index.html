@@ -65,6 +65,7 @@ dialog::backdrop{background:rgba(10,12,30,.55)}
     <button class="m" data-go="color"><span class="i"><s style="background:#7FD1B9"></s></span><div><b>Το χρώμα της μέρας</b><span class="mute">Εξέφρασε πώς νιώθεις χωρίς λέξεις</span></div></button>
     <button class="m" data-go="body"><span class="i"><s style="background:#F29E4C"></s></span><div><b>Χάρτης σώματος</b><span class="mute">Πού κρατάς την ένταση;</span></div></button>
     <button class="m" data-go="story"><span class="i"><s style="background:#5B7DB1"></s></span><div><b>Γράψε μια ιστορία</b><span class="mute">Τρία καρέ, δική σου ή φανταστική</span></div></button>
+    <button class="m" data-go="scen"><span class="i"><s style="background:#6FB3A8"></s></span><div><b>Τι θα έκανες;</b><span class="mute">Μικρά σενάρια με επιλογές, χωρίς σωστό ή λάθος</span></div></button>
     <button class="m" data-go="myth"><span class="i"><s style="background:#8A8FA3"></s></span><div><b>Μύθος ή πραγματικότητα</b><span class="mute">Μικρές κάρτες για το στρες, τα συναισθήματα και την ανθεκτικότητα</span></div></button>
     <button class="m" data-go="calm"><span class="i"><s style="background:#F4D35E"></s></span><div><b>Μια ανάσα</b><span class="mute">Ένα λεπτό ηρεμίας</span></div></button>
   </div>
@@ -121,6 +122,12 @@ dialog::backdrop{background:rgba(10,12,30,.55)}
   <div class="row"><button class="pri" data-go="home">Τελείωσα</button></div>
 </section>
 
+<section class="scr" id="scen" hidden>
+  <button class="back" data-go="home">← Πίσω</button>
+  <h2>Τι θα έκανες;</h2>
+  <div id="scbox"></div>
+</section>
+
 <section class="scr" id="myth" hidden>
   <button class="back" data-go="home">← Πίσω</button>
   <h2>Μύθος ή πραγματικότητα</h2>
@@ -160,11 +167,12 @@ dialog::backdrop{background:rgba(10,12,30,.55)}
 
 <script src="questions.js"></script>
 <script src="psychoed.js"></script>
+<script src="scenarios.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const COLS=[["Ηρεμία","#7FD1B9"],["Χαρά","#F4D35E"],["Θυμός","#E5594F"],["Λύπη","#5B7DB1"],["Φόβος","#8A8FA3"],["Ένταση","#F29E4C"]];
 let cur=COLS[0][1];
-function go(id){$$(".scr").forEach(e=>e.hidden=e.id!==id);window.scrollTo(0,0);if(id==="color")initCv();if(id==="check"){qi=0;qa=[];qr()}if(id==="avatar")avUI();if(id==="myth"){mi=0;mr()}if(id!=="calm")stopBr()}
+function go(id){$$(".scr").forEach(e=>e.hidden=e.id!==id);window.scrollTo(0,0);if(id==="color")initCv();if(id==="check"){qi=0;qa=[];qr()}if(id==="avatar")avUI();if(id==="myth"){mi=0;mr()}if(id==="scen")scList();if(id!=="calm")stopBr()}
 document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
 $$("[data-pal]").forEach(p=>{COLS.forEach(([n,c],i)=>{const b=document.createElement("button");b.innerHTML=`<i style="background:${c}"></i>${n}`;b.setAttribute("aria-pressed",i===0);b.onclick=()=>{cur=c;$$("[data-pal] button").forEach(x=>x.setAttribute("aria-pressed","false"));$$("[data-pal]").forEach(q=>q.children[i].setAttribute("aria-pressed","true"))};p.appendChild(b)})});
 let cv,ctx,drawing=false,ready=false;
@@ -202,6 +210,12 @@ function mr(){const b=$("#mbox");if(mi>=MYTHS.length){b.innerHTML=`<p>Αυτές
 const m=MYTHS[mi];b.innerHTML=`<p class="mute">Κάρτα ${mi+1} από ${MYTHS.length}</p>`;const h=document.createElement("h2");h.style.fontSize="1.25rem";h.textContent=m.claim;b.appendChild(h);
 const row=document.createElement("div");row.className="row";
 ["Μύθος","Πραγματικότητα"].forEach((l,i)=>{const x=document.createElement("button");x.textContent=l;x.onclick=()=>{row.remove();const d=document.createElement("div");d.className="note";d.textContent=(m.isTrue?"Πραγματικότητα. ":"Μύθος. ")+m.explain;b.appendChild(d);const n=document.createElement("button");n.className="pri";n.textContent="Επόμενη κάρτα";n.onclick=()=>{mi++;mr()};b.appendChild(n)};row.appendChild(x)});b.appendChild(row)}
+let sc=null;
+function scMk(tag,txt,cls){const e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e}
+function scList(){const b=$("#scbox");b.innerHTML="";b.appendChild(scMk("p","Διάλεξε ένα σενάριο.","mute"));SCENARIOS.forEach((s,i)=>{const x=scMk("button",s.title,"opt");x.onclick=()=>scStart(i);b.appendChild(x)})}
+function scStart(i){sc=SCENARIOS[i];const b=$("#scbox");b.innerHTML="";const t=scMk("h2",sc.title);t.style.fontSize="1.25rem";b.append(t,scMk("p",sc.intro),scMk("p","Πώς θα ένιωθες σε αυτή την κατάσταση;","mute"));sc.feelings.forEach(f=>{const x=scMk("button",f,"opt");x.onclick=scChoices;b.appendChild(x)})}
+function scChoices(){const b=$("#scbox");b.innerHTML="";const t=scMk("h2","Τι θα έκανες;");t.style.fontSize="1.25rem";b.append(t,scMk("p","Δεν υπάρχει σωστή ή λάθος επιλογή.","mute"));sc.choices.forEach(c=>{const x=scMk("button",c.text,"opt");x.onclick=()=>scShow(c);b.appendChild(x)})}
+function scShow(c){const b=$("#scbox");b.innerHTML="";const t=scMk("h2",c.text);t.style.fontSize="1.25rem";const r=document.createElement("div");r.className="row";const a=scMk("button","Δες και άλλη επιλογή");a.onclick=scChoices;const z=scMk("button","Τέλος","pri");z.onclick=()=>go("home");r.append(a,z);b.append(t,scMk("div",c.reflection,"note"),r)}
 setAv();
 $("#hb").onclick=()=>$("#dlg").showModal();$("#dc").onclick=()=>$("#dlg").close();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}

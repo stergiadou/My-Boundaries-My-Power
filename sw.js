@@ -1,5 +1,5 @@
-const CACHE = "xoros-v4";
-const FILES = ["./", "index.html", "questions.js", "psychoed.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "xoros-v5";
+const FILES = ["./", "index.html", "questions.js", "psychoed.js", "scenarios.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
   self.skipWaiting();
